@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Voxa" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Voxa — AI Speaking Tutor & Fluency Plan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='50%25' stop-color='%2306B6D4'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%230B0F19'/%3E%3Ccircle cx='50' cy='50' r='28' fill='url(%23g)' opacity='0.25'/%3E%3Cpath d='M36 42v16M45 33v34M55 38v24M64 44v12' stroke='url(%23g)' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
+            ar: ['IBM Plex Sans Arabic', 'Inter', 'sans-serif']
+          },
+          colors: {
+            obsidian: '#07090F',
+            surface: '#0F131E',
+            elevated: '#161C2C',
+            line: 'rgba(255,255,255,0.08)',
+            emeraldPulse: '#10B981',
+            cyanPulse: '#06B6D4',
+            indigoPulse: '#6366F1'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    }
+    body {
+      background: #07090F;
+      color: #F3F4F6;
+      min-height: 100dvh;
+    }
+    html.light body {
+      background: #F4F6FB;
+      color: #0F172A;
+    }
+    .glass-card {
+      background: rgba(15, 19, 30, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    html.light .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+    }
+    .nav-bar-blur {
+      background: rgba(7, 9, 15, 0.88);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    html.light .nav-bar-blur {
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .safe-pt { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+
+    /* Iconic AI Voice Orb */
+    .orb-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .orb-core {
+      width: 148px;
+      height: 148px;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), transparent 38%),
+        radial-gradient(circle at 70% 75%, rgba(99,102,241,0.9), transparent 55%),
+        linear-gradient(135deg, #10B981 0%, #06B6D4 52%, #6366F1 100%);
+      box-shadow:
+        0 0 42px rgba(16, 185, 129, 0.35),
+        0 0 85px rgba(6, 182, 212, 0.18),
+        inset 0 0 28px rgba(255, 255, 255, 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .orb-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(16, 185, 129, 0.28);
+      pointer-events: none;
+    }
+    .orb-shell.listening .orb-core {
+      animation: orbBreath 1.4s ease-in-out infinite;
+      box-shadow:
+        0 0 58px rgba(16, 185, 129, 0.6),
+        0 0 110px rgba(6, 182, 212, 0.38),
+        inset 0 0 32px rgba(255, 255, 255, 0.35);
+    }
+    .orb-shell.listening .orb-ring-1 {
+      animation: ringExpand 1.6s ease-out infinite;
+    }
+    .orb-shell.listening .orb-ring-2 {
+      animation: ringExpand 1.6s ease-out 0.55s infinite;
+    }
+    .orb-shell.speaking .orb-core {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.5), transparent 36%),
+        radial-gradient(circle at 70% 70%, rgba(16,185,129,0.85), transparent 55%),
+        linear-gradient(135deg, #6366F1 0%, #06B6D4 50%, #10B981 100%);
+      animation: orbSpeak 0.9s ease-in-out infinite;
+    }
+    .orb-shell.thinking .orb-core {
+      animation: orbSpinPulse 2.1s linear infinite;
+    }
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes orbSpeak {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.06); }
+      70% { transform: scale(0.98); }
+    }
+    @keyframes orbSpinPulse {
+      0% { transform: rotate(0deg) scale(0.97); }
+      50% { transform: rotate(180deg) scale(1.03); }
+      100% { transform: rotate(360deg) scale(0.97); }
+    }
+    @keyframes ringExpand {
+      0% { width: 148px; height: 148px; opacity: 0.7; }
+      100% { width: 236px; height: 236px; opacity: 0; }
+    }
+    .wave-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: height 0.15s ease;
+    }
+    .orb-shell.listening .wave-bar,
+    .orb-shell.speaking .wave-bar {
+      animation: eqBounce 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.45); opacity: 0.75; }
+      100% { transform: scaleY(1.25); opacity: 1; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+    /* Flip card */
+    .perspective { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Word chip */
+    .word-chip {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 0 2px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .word-chip:hover {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6EE7B7;
+    }
+    html.light .word-chip:hover {
+      background: rgba(16, 185, 129, 0.18);
+      color: #047857;
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.10), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.10), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08), transparent 40%);
+    }
+    html.light .ambient-bg {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.10), transparent 38%);
+    }
+    @media (min-width: 768px) {
+      .orb-core { width: 164px; height: 164px; }
+      @keyframes ringExpand {
+        0% { width: 164px; height: 164px; opacity: 0.7; }
+        100% { width: 264px; height: 264px; opacity: 0; }
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30">
+  <div class="ambient-bg"></div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 flex min-h-dvh flex-col md:flex-row">
+
+    <!-- Desktop Sidebar Rail -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 border-r border-white/10 bg-[#0A0D16]/90 backdrop-blur-xl px-4 py-6 justify-between z-30" id="desktopSidebar">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-2 mb-8">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="audio-waveform" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold tracking-tight leading-none">Voxa</div>
+            <div class="text-[11px] text-slate-400 font-medium mt-0.5">AI Speaking Studio</div>
+          </div>
+        </div>
+
+        <!-- Nav Items -->
+        <nav class="space-y-1.5" id="sidebarNav"></nav>
+      </div>
+
+      <!-- Bottom Streak & Language Widget -->
+      <div class="space-y-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400">Speaking Streak</span>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-400">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <span id="sidebarStreak">1</span>d
+            </span>
+          </div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="sidebarDailyBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500" style="width: 30%"></div>
+          </div>
+          <div class="mt-1.5 text-[11px] text-slate-400 flex justify-between">
+            <span>Today's goal</span>
+            <span id="sidebarMinutes">0 / 10 min</span>
+          </div>
+        </div>
+
+        <button type="button" id="installHintBtnSidebar" class="w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Add to Phone Home</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col md:pl-64 min-h-dvh">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 safe-pt pl-4 pr-14 pb-3 md:px-8 border-b border-white/10 bg-[#07090F]/80 backdrop-blur-xl flex items-center justify-between gap-2" id="topHeader">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2.5 md:hidden">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+            <i data-lucide="audio-waveform" class="w-4.5 h-4.5 text-white"></i>
+          </div>
+          <div>
+            <div class="text-base font-extrabold tracking-tight leading-none">Voxa</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5" id="mobileSubLabel">Speak First</div>
+          </div>
+        </div>
+
+        <!-- Desktop View Title -->
+        <div class="hidden md:block">
+          <h1 id="headerTitle" class="text-xl font-bold tracking-tight">Speaking Studio</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400 mt-0.5">Real-time voice practice — zero dry grammar drills</p>
+        </div>
+
+        <!-- Right Controls: Language Switcher + Streak Pill + Install (mobile) -->
+        <div class="flex items-center gap-2">
+          <!-- Language Toggle EN / DE -->
+          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10" role="group" aria-label="Target language">
+            <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">EN</button>
+            <button type="button" data-lang="de" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">DE</button>
+          </div>
+
+          <!-- Streak Badge (mobile) -->
+          <div class="flex md:hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span id="mobileStreak">1</span>
+          </div>
+
+          <!-- Install / Phone Button (mobile, compact) -->
+          <button type="button" id="installHintBtnMobile" title="Use on Phone" class="hidden sm:flex md:hidden w-9 h-9 rounded-xl bg-white/5 border border-white/10 items-center justify-center text-slate-300 hover:text-white transition">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Engine Pill (desktop) -->
+          <button type="button" id="engineStatusBtn" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="engineStatusText">Built-in Tutor</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <main class="flex-1 px-4 pt-4 pb-28 md:px-8 md:py-6 max-w-6xl w-full mx-auto">
+
+        <!-- ================= VIEW 1: SPEAK ================= -->
+        <section id="view-speak" class="space-y-4">
+          <!-- Mode Pills + Tone + Speed Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 p-1 rounded-2xl glass-card overflow-x-auto max-w-full">
+              <button type="button" data-mode="tutor" class="mode-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tutor Mode
+              </button>
+              <button type="button" data-mode="roleplay" class="mode-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="drama" class="w-3.5 h-3.5"></i> Roleplay
+              </button>
+              <button type="button" data-mode="custom" class="mode-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i> Custom
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Register Toggle: du/Sie or Casual/Pro -->
+              <button type="button" id="registerToggleBtn" class="glass-card px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-emerald-500/40 transition">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span id="registerLabel">Casual</span>
+              </button>
+
+              <!-- Speed Ladder -->
+              <button type="button" id="speedToggleBtn" class="glass-card px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-emerald-500/40 transition">
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span id="speedLabel">0.9x</span>
+              </button>
+
+              <!-- Session Timer -->
+              <div class="glass-card px-3 py-1.5 rounded-xl text-xs font-bold tabular-nums text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span id="sessionTimer">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Mission / Scenario Banner -->
+          <div id="activeContextBanner" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 border-l-4 border-l-emerald-500">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="contextBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">Active Mission</span>
+                <span id="contextLevel" class="text-[11px] text-slate-400 font-medium">A2 → B1</span>
+              </div>
+              <div id="contextTitle" class="text-sm font-bold mt-1 truncate">Everyday Confidence — Free Conversation</div>
+              <div id="contextHint" class="text-xs text-slate-400 mt-0.5 line-clamp-1">Speak naturally. I'll suggest smoother ways to say things without breaking your flow.</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="endSummaryBtn" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Feedback</span>
+              </button>
+              <button type="button" id="newChatBtn" title="Restart Session" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Topic Input Bar (visible only in Custom mode) -->
+          <div id="customTopicBar" class="hidden glass-card rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
+            <input id="customTopicInput" type="text" placeholder="Type any topic (e.g., My dream engineering job, ordering food in Berlin, weekend plans)..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400/60 placeholder:text-slate-500" />
+            <button type="button" id="startCustomTopicBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 hover:opacity-95 transition whitespace-nowrap">
+              Start Topic
+            </button>
+          </div>
+
+          <!-- Two-Column Studio Grid on Desktop -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Left / Center: Voice Orb Stage -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col items-center justify-between min-h-[340px] md:min-h-[420px]">
+              <div class="w-full flex items-center justify-between text-xs text-slate-400">
+                <span id="voiceStateBadge" class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  Ready to speak
+                </span>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <span class="font-medium">Hands-free</span>
+                  <button type="button" id="handsFreeToggle" role="switch" aria-checked="false" class="relative w-10 h-5 rounded-full bg-white/15 transition-colors">
+                    <span id="handsFreeThumb" class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white transition-transform"></span>
+                  </button>
+                </label>
+              </div>
+
+              <!-- Central Iconic Orb -->
+              <div class="my-6 flex flex-col items-center">
+                <button type="button" id="orbMicBtn" class="orb-shell focus:outline-none group" aria-label="Tap to speak">
+                  <div class="orb-ring orb-ring-1 w-[148px] h-[148px] md:w-[164px] md:h-[164px]"></div>
+                  <div class="orb-ring orb-ring-2 w-[148px] h-[148px] md:w-[164px] md:h-[164px]"></div>
+                  <div class="orb-core flex items-center justify-center gap-1.5 group-active:scale-95">
+                    <span class="wave-bar h-7" style="animation-delay:0.0s"></span>
+                    <span class="wave-bar h-12" style="animation-delay:0.15s"></span>
+                    <span class="wave-bar h-16" style="animation-delay:0.3s"></span>
+                    <span class="wave-bar h-10" style="animation-delay:0.45s"></span>
+                    <span class="wave-bar h-6" style="animation-delay:0.2s"></span>
+                  </div>
+                </button>
+                <div id="liveInterimText" class="mt-5 text-center text-xs text-emerald-300/90 min-h-[18px] max-w-xs font-medium"></div>
+                <p class="mt-1 text-[11px] text-slate-400 text-center">Tap the orb to talk · Tap any word in chat to save</p>
+              </div>
+
+              <!-- Primary Action Buttons -->
+              <div class="w-full flex items-center justify-center gap-2.5">
+                <button type="button" id="replayLastBtn" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4 text-cyan-400"></i>
+                  Replay
+                </button>
+                <button type="button" id="injectSrsBtn" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition" title="Practice a saved phrase in your next reply">
+                  <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
+                  Use Saved
+                </button>
+                <button type="button" id="hintBtn" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i data-lucide="lightbulb" class="w-4 h-4 text-emerald-400"></i>
+                  Hint
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Live Transcript + Quick Reply Chips + Type Input -->
+            <div class="lg:col-span-7 glass-card rounded-3xl flex flex-col overflow-hidden min-h-[360px] max-h-[540px]">
+              <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="messages-square" class="w-4 h-4 text-emerald-400"></i>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Transcript</span>
+                </div>
+                <span class="text-[11px] text-slate-400" id="msgCountLabel">1 message</span>
+              </div>
+
+              <!-- Chat Scroll Area -->
+              <div id="transcriptList" class="flex-1 overflow-y-auto p-4 space-y-3.5"></div>
+
+              <!-- Hint / Chunk Suggestions Tray -->
+              <div id="hintTray" class="hidden px-4 py-2.5 border-t border-white/10 bg-emerald-500/5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Try saying one of these:</span>
+                  <button type="button" id="closeHintBtn" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="hintChips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Text Input Fallback -->
+              <form id="chatForm" class="p-3 border-t border-white/10 flex items-center gap-2">
+                <input id="chatInput" type="text" autocomplete="off" placeholder="Or type your reply here..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400/60 placeholder:text-slate-500" />
+                <button type="submit" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-white flex items-center justify-center shrink-0 hover:opacity-95 active:scale-95 transition shadow-md shadow-emerald-500/20">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: SPEAKING PLAN ================= -->
+        <section id="view-plan" class="hidden space-y-5">
+          <!-- Hero Summary Card -->
+          <div class="glass-card rounded-3xl p-5 md:p-6 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 blur-2xl pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold mb-2">
+                  <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                  Speaking-First · Zero Grammar Drills
+                </span>
+                <h2 class="text-xl md:text-2xl font-extrabold tracking-tight" id="planTitle">12-Week Speaking Fluency Plan</h2>
+                <p class="text-xs md:text-sm text-slate-400 mt-1 max-w-xl" id="planSubtitle">
+                  Short 8–10 minute daily speaking missions built to break hesitation, train real-life chunks, and get you thinking directly in English & German.
+                </p>
+              </div>
+              <div class="flex items-center gap-4 shrink-0">
+                <div class="text-center px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10">
+                  <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" id="planCompletedCount">0</div>
+                  <div class="text-[11px] text-slate-400 font-medium">Completed</div>
+                </div>
+                <div class="text-center px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10">
+                  <div class="text-2xl font-extrabold text-cyan-400 tabular-nums" id="planPercent">0%</div>
+                  <div class="text-[11px] text-slate-400 font-medium">Progress</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase Tabs -->
+            <div class="mt-5 flex gap-2 overflow-x-auto pb-1" id="phaseTabs"></div>
+          </div>
+
+          <!-- Active Phase Description -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+            <div>
+              <h3 class="text-base font-bold" id="phaseHeading">Phase 1 · Break the Silence</h3>
+              <p class="text-xs text-slate-400" id="phaseDesc">Build reflex phrases, everyday answers, and stop translating word-for-word in your head.</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl w-fit">
+              Rule: Speak aloud — never study silently
+            </div>
+          </div>
+
+          <!-- Daily Speaking Missions Grid -->
+          <div id="planMissionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- ================= VIEW 3: SCENARIOS ================= -->
+        <section id="view-scenarios" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Real-Life Roleplay Scenarios</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Practice conversations that actually happen — Voxa adapts to your answers.</p>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto pb-1" id="scenarioFilters">
+              <button type="button" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">All</button>
+              <button type="button" data-cat="daily" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Daily Life</button>
+              <button type="button" data-cat="career" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Career</button>
+              <button type="button" data-cat="travel" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Travel</button>
+            </div>
+          </div>
+
+          <div id="scenariosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ================= VIEW 4: SPACED REPETITION REVIEW ================= -->
+        <section id="view-review" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Smart Phrase Review (SRS)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Unlike Pingo, Voxa schedules saved chunks with Spaced Repetition so they actually stick when you speak.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-xl glass-card text-xs font-bold text-amber-300">
+                <span id="dueCountLabel">0</span> due today
+              </div>
+              <button type="button" id="addCustomCardBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Phrase
+              </button>
+            </div>
+          </div>
+
+          <!-- Flashcard Stage -->
+          <div id="srsStage" class="max-w-xl mx-auto"></div>
+
+          <!-- Saved Vocabulary Vault -->
+          <div class="glass-card rounded-3xl p-4 md:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4 text-cyan-400"></i>
+                Saved Speaking Vault (<span id="vaultCount">0</span>)
+              </h3>
+              <button type="button" id="filterReviewLangBtn" class="text-xs text-slate-400 hover:text-white transition">Showing current language</button>
+            </div>
+            <div id="vaultList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: SETTINGS & PHONE INSTALL ================= -->
+        <section id="view-settings" class="hidden space-y-4 max-w-2xl">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight">Settings & Hybrid AI Engine</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Runs 100% free out-of-the-box. Add an optional Gemini API key for unlimited generative voice tutoring.</p>
+          </div>
+
+          <!-- Optional Gemini API Key -->
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i>
+                  Optional Gemini API Key (Live AI Mode)
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                  Stored locally in your browser only. Leave blank to use the free built-in smart tutor.
+                </p>
+              </div>
+              <span id="keyActiveBadge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/10 text-slate-400">OFF</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400/60" />
+              <button type="button" id="saveApiKeyBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-bold hover:opacity-95 transition">Save Key</button>
+              <button type="button" id="clearApiKeyBtn" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 transition">Clear</button>
+            </div>
+          </div>
+
+          <!-- Preferences -->
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold">Appearance</div>
+                <div class="text-xs text-slate-400">Switch between Studio Dark and Crisp Light</div>
+              </div>
+              <button type="button" id="themeToggleBtn" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold flex items-center gap-2 hover:bg-white/10 transition">
+                <i data-lucide="sun-moon" class="w-4 h-4 text-amber-400"></i>
+                <span id="themeLabel">Dark</span>
+              </button>
+            </div>
+            <div class="border-t border-white/10 pt-4 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold">Daily Speaking Goal</div>
+                <div class="text-xs text-slate-400">Keep sessions short and consistent</div>
+              </div>
+              <select id="dailyGoalSelect" class="bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold outline-none">
+                <option value="5">5 min / day</option>
+                <option value="10" selected>10 min / day</option>
+                <option value="15">15 min / day</option>
+                <option value="20">20 min / day</option>
+              </select>
+            </div>
+            <div class="border-t border-white/10 pt-4 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold">German Practice Explanations</div>
+                <div class="text-xs text-slate-400">Language used for German tips & natural phrasing notes</div>
+              </div>
+              <select id="deExplainLang" class="bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold outline-none">
+                <option value="en" selected>English (Recommended)</option>
+                <option value="ar">العربية</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Phone Install Guide -->
+          <div class="glass-card rounded-3xl p-5 space-y-2.5 border border-emerald-500/20">
+            <div class="flex items-center gap-2 text-sm font-bold text-emerald-300">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              Use Voxa Like a Native Phone App
+            </div>
+            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Open this HTML file in Chrome (Android) or Safari (iPhone).</li>
+              <li>On Android: tap <strong>⋮ Menu → Add to Home screen</strong>.</li>
+              <li>On iPhone: tap <strong>Share → Add to Home Screen</strong>.</li>
+              <li>Tap the <strong>Voxa</strong> icon anytime to practice voice speaking full-screen.</li>
+            </ol>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Mobile Bottom Tab Bar -->
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 nav-bar-blur safe-pb px-2 pt-2 flex items-center justify-around" id="mobileBottomNav"></nav>
+    </div>
+  </div>
+
+  <!-- Feedback Summary Modal -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[88dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Session Speaking Feedback</h3>
+          <p class="text-xs text-slate-400">Your fluency snapshot & natural phrasing upgrades</p>
+        </div>
+        <button type="button" id="closeFeedbackModal" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+          <div class="text-xl font-extrabold text-emerald-400" id="fbFluency">84%</div>
+          <div class="text-[11px] text-slate-400">Flow</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+          <div class="text-xl font-extrabold text-cyan-400" id="fbNatural">78%</div>
+          <div class="text-[11px] text-slate-400">Naturalness</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-center">
+          <div class="text-xl font-extrabold text-indigo-400" id="fbTurns">0</div>
+          <div class="text-[11px] text-slate-400">Your Turns</div>
+        </div>
+      </div>
+
+      <div id="fbUpgradesList" class="space-y-2.5"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="saveAllUpgradesBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-bold">
+          Save All to Review Deck
+        </button>
+        <button type="button" id="continueSpeakingBtn" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-semibold">
+          Keep Talking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Phrase Modal -->
+  <div id="addCardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <form id="addCardForm" class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Add Speaking Chunk</h3>
+        <button type="button" id="closeAddCardModal" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Phrase / Chunk</label>
+        <input id="newCardPhrase" required type="text" placeholder="e.g., To be honest, I'm still figuring it out." class="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Quick Meaning / When to use it</label>
+        <input id="newCardMeaning" required type="text" placeholder="e.g., Honest, casual pause when answering a tough question" class="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Natural Example</label>
+        <input id="newCardExample" type="text" placeholder="Optional short example sentence" class="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-bold">
+        Save to Spaced Repetition
+      </button>
+    </form>
+  </div>
+
+  <!-- Phone Install Info Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 font-extrabold text-base">
+          <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+          Voxa on Your Phone
+        </div>
+        <button type="button" id="closeInstallModal" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Voxa is built mobile-first so it feels like a native app on Android & iPhone with a bottom tab bar, large thumb mic orb, and full voice support.
+      </p>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="font-bold text-emerald-300 mb-0.5">Android (Chrome)</div>
+          <div class="text-slate-400">Download/open the HTML file → tap <strong>⋮</strong> → <strong>Add to Home screen</strong>.</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="font-bold text-cyan-300 mb-0.5">iPhone (Safari)</div>
+          <div class="text-slate-400">Open in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div>
+        </div>
+      </div>
+      <button type="button" id="okInstallModal" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold">Got it</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 px-4 py-2 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-xl shadow-emerald-500/30 flex items-center gap-1.5"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE HELPERS (Sandbox-safe)
+    // =========================================================================
+    const STORE_KEY = 'voxa_speaking_state_v1';
+    function safeLoad() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function safeSave(data) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // CONTENT: SCENARIOS (EN + DE)
+    // =========================================================================
+    const SCENARIOS = {
+      en: [
+        {
+          id: 'en-cafe', cat: 'daily', icon: 'coffee', color: 'from-amber-500 to-orange-500',
+          title: 'Morning Coffee Order', level: 'A2 → B1', duration: '4 min',
+          desc: 'Order a drink, handle a missing milk option, and make quick small talk.',
+          opening: "Hey! Welcome in. What can I get started for you this morning?",
+          followups: [
+            "Great choice! What size would you like, and is that for here or to go?",
+            "Heads up — we just ran out of regular oat milk. Would almond or regular milk work instead?",
+            "Awesome. Anything to eat with that? We just pulled fresh croissants out of the oven.",
+            "Perfect! Can I get a name for the cup? Also, busy morning ahead for you?"
+          ],
+          chunks: ["Could I grab a…", "Actually, I'll go with…", "Just to go, please.", "That sounds great, thanks!"]
+        },
+        {
+          id: 'en-interview', cat: 'career', icon: 'briefcase', color: 'from-indigo-500 to-blue-500',
+          title: 'Tell Me About Yourself', level: 'B1 → B2', duration: '6 min',
+          desc: 'Practice a confident 60-second self-intro and answer a realistic follow-up.',
+          opening: "Thanks for joining today! To kick things off, could you tell me a bit about yourself and what excites you about this role?",
+          followups: [
+            "That's really solid. What's one project you're genuinely proud of, and what made it challenging?",
+            "Love that approach. How do you usually stay organized when you're juggling multiple deadlines?",
+            "Good point. If you had to explain your biggest strength in one quick example, what would it be?",
+            "Awesome. Do you have any questions for me about the team or how we work day to day?"
+          ],
+          chunks: ["To keep it brief…", "What excites me most is…", "One project that stands out is…", "I'd love to know more about…"]
+        },
+        {
+          id: 'en-smalltalk', cat: 'daily', icon: 'smile', color: 'from-emerald-500 to-teal-500',
+          title: 'Catching Up with a Friend', level: 'A2 → B1', duration: '5 min',
+          desc: 'Talk about your week, react naturally, and keep the conversation bouncing back.',
+          opening: "Hey! It's been a minute — how has your week been treating you?",
+          followups: [
+            "Oh nice! What's been the highlight of your week so far?",
+            "Haha, I totally feel that. Are you doing anything fun this weekend to recharge?",
+            "Sounds like a solid plan. Wait, did you end up finishing that show or project you mentioned?",
+            "We definitely need to catch up properly soon. What's been keeping you busiest lately?"
+          ],
+          chunks: ["Honestly, it's been pretty…", "The highlight was definitely…", "I'm thinking of…", "How about you?"]
+        },
+        {
+          id: 'en-hotel', cat: 'travel', icon: 'plane', color: 'from-cyan-500 to-sky-500',
+          title: 'Hotel Check-in & Problem', level: 'B1', duration: '5 min',
+          desc: 'Check in smoothly and politely ask to switch to a quieter room.',
+          opening: "Good evening and welcome! Do you have a reservation under your name?",
+          followups: [
+            "I see your booking for three nights. Would you like a high floor or something closer to the elevator?",
+            "Got it. Breakfast starts at 7 AM. By the way, is there anything else you need for your room?",
+            "Oh, I'm sorry about the street noise — let me check what quieter rooms we have open tonight.",
+            "You're all set! Here's your key card for room 412. Enjoy your stay!"
+          ],
+          chunks: ["I have a reservation under…", "Would it be possible to…", "I noticed the room is a bit…", "Thanks so much for sorting that out."]
+        },
+        {
+          id: 'en-debate', cat: 'career', icon: 'flame', color: 'from-rose-500 to-pink-500',
+          title: 'Quick Opinion: Remote vs Office', level: 'B1 → C1', duration: '6 min',
+          desc: 'Defend your opinion smoothly using natural connectors without freezing.',
+          opening: "Hot take: working in the office builds better teamwork than working from home. Do you buy that, or do you disagree?",
+          followups: [
+            "Fair point! What do you think remote work still struggles to replace?",
+            "Interesting take. If you were running a team, would you pick hybrid, fully remote, or in-person?",
+            "I see what you mean — though don't you think beginners learn faster sitting next to experienced people?",
+            "Good argument! Give me your one-line summary to convince me."
+          ],
+          chunks: ["I see your point, but…", "The way I look at it…", "On the flip side…", "At the end of the day…"]
+        },
+        {
+          id: 'en-restaurant', cat: 'travel', icon: 'utensils', color: 'from-purple-500 to-violet-500',
+          title: 'Ask the Waiter for Recommendations', level: 'A2 → B1', duration: '4 min',
+          desc: 'Ask what’s popular, customize a dish, and request the bill naturally.',
+          opening: "Welcome! Can I start you off with something to drink while you look over the menu?",
+          followups: [
+            "Great pick. Have you tried our chef's specials tonight, or are you in the mood for something light?",
+            "Sure thing — we can easily leave that off the side. Ready to order, or need another minute?",
+            "How is everything tasting over here?",
+            "Of course, I'll bring the check right over. Cash or card?"
+          ],
+          chunks: ["What would you recommend?", "Could I get that without…", "Everything tastes amazing!", "Could we grab the bill when you get a chance?"]
+        }
+      ],
+      de: [
+        {
+          id: 'de-cafe', cat: 'daily', icon: 'coffee', color: 'from-amber-500 to-orange-500',
+          title: 'Im Café bestellen', level: 'A1 → A2', duration: '4 min',
+          desc: 'Order coffee, handle a polite question, and pay naturally.',
+          opening: "Hallo! Schön, dass du da bist. Was darf ich dir bringen?",
+          openingSie: "Guten Tag! Willkommen. Was darf ich Ihnen bringen?",
+          followups: [
+            "Sehr gern! Möchtest du den Kaffee hier trinken oder zum Mitnehmen?",
+            "Alles klar! Darf es noch ein Croissant oder ein Stück Kuchen dazu sein?",
+            "Super. Das macht dann vier Euro fünfzig. Bar oder mit Karte?"
+          ],
+          chunks: ["Ich hätte gern einen…", "Zum Mitnehmen, bitte.", "Mit Karte, bitte.", "Nein danke, das ist alles."]
+        },
+        {
+          id: 'de-intro', cat: 'career', icon: 'user-check', color: 'from-indigo-500 to-blue-500',
+          title: 'Sich kurz vorstellen', level: 'A1 → B1', duration: '5 min',
+          desc: 'Introduce yourself, what you study/do, and why you learn German.',
+          opening: "Hey! Erzähl mal kurz: Wer bist du und was machst du so?",
+          openingSie: "Guten Tag! Könnten Sie sich kurz vorstellen?",
+          followups: [
+            "Cool! Und warum lernst du gerade Deutsch?",
+            "Richtig gut! Was machst du gern in deiner Freizeit?",
+            "Das klingt spannend! Was ist dein Ziel für dieses Jahr?"
+          ],
+          chunks: ["Ich komme aus… und wohne in…", "Zurzeit studiere ich…", "Ich lerne Deutsch, weil…", "In meiner Freizeit mache ich gern…"]
+        },
+        {
+          id: 'de-smalltalk', cat: 'daily', icon: 'smile', color: 'from-emerald-500 to-teal-500',
+          title: 'Wie war dein Tag?', level: 'A1 → A2', duration: '4 min',
+          desc: 'Practice talking about your day in 3 easy connected sentences.',
+          opening: "Hey! Wie geht’s dir heute? Wie war dein Tag bisher?",
+          openingSie: "Hallo! Wie geht es Ihnen heute? Wie war Ihr Tag bisher?",
+          followups: [
+            "Oh, verstehe! Was hast du heute schon geschafft?",
+            "Nicht schlecht. Hast du heute Abend noch etwas vor?",
+            "Alles klar — ich drücke dir die Daumen für morgen!"
+          ],
+          chunks: ["Heute war mein Tag…", "Zuerst habe ich… dann…", "Später möchte ich…", "Und wie war dein Tag?"]
+        },
+        {
+          id: 'de-train', cat: 'travel', icon: 'train-front', color: 'from-cyan-500 to-sky-500',
+          title: 'Am Bahnhof fragen', level: 'A1 → A2', duration: '5 min',
+          desc: 'Ask which platform your train leaves from and if it is delayed.',
+          opening: "Hallo! Kann ich dir weiterhelfen? Suchst du ein bestimmtes Gleis?",
+          openingSie: "Guten Tag! Kann ich Ihnen weiterhelfen?",
+          followups: [
+            "Der Zug nach Berlin fährt heute von Gleis 7 — aber Achtung, er hat zehn Minuten Verspätung.",
+            "Kein Problem, die Fahrkarte gilt auch für den nächsten ICE.",
+            "Gute Reise! Hast du noch eine Frage?"
+          ],
+          chunks: ["Entschuldigung, von welchem Gleis fährt…?", "Hat der Zug Verspätung?", "Vielen Dank für die Hilfe!", "Muss ich umsteigen?"]
+        },
+        {
+          id: 'de-interview', cat: 'career', icon: 'briefcase', color: 'from-purple-500 to-violet-500',
+          title: 'Vorstellungsgespräch (Mini)', level: 'A2 → B1', duration: '6 min',
+          desc: 'Answer 3 classic German interview questions calmly.',
+          opening: "Hallo! Freut mich, dich kennenzulernen. Warum möchtest du bei uns arbeiten?",
+          openingSie: "Guten Tag! Schön, dass Sie da sind. Warum interessieren Sie sich für diese Stelle?",
+          followups: [
+            "Interessant! Was sind deine größten Stärken?",
+            "Gut zu wissen. Wie arbeitest du am liebsten im Team?",
+            "Super, danke! Hast du noch Fragen an uns?"
+          ],
+          chunks: ["Mich interessiert diese Stelle, weil…", "Eine meiner Stärken ist…", "Ich arbeite gern im Team, weil…", "Ich habe noch eine kurze Frage:"]
+        },
+        {
+          id: 'de-doctor', cat: 'travel', icon: 'heart-pulse', color: 'from-rose-500 to-pink-500',
+          title: 'In der Apotheke', level: 'A1 → A2', duration: '4 min',
+          desc: 'Describe simple symptoms and ask how often to take medicine.',
+          opening: "Guten Tag! Wie kann ich dir heute helfen?",
+          openingSie: "Guten Tag! Wie kann ich Ihnen helfen?",
+          followups: [
+            "Oh, das tut mir leid. Seit wann hast du das schon?",
+            "Okay, ich gebe dir etwas Leichtes dagegen. Nimm das zweimal täglich nach dem Essen.",
+            "Gute Besserung! Brauchst du noch etwas?"
+          ],
+          chunks: ["Ich habe seit gestern…", "Was können Sie empfehlen?", "Wie oft soll ich das nehmen?", "Vielen Dank!"]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // CONTENT: 12-WEEK SPEAKING-FIRST PLAN (ZERO GRAMMAR DRILLS)
+    // =========================================================================
+    const SPEAKING_PLAN = {
+      en: [
+        {
+          phase: 1, title: 'Phase 1 · Break the Silence', weeks: 'Weeks 1–3',
+          desc: 'Kill hesitation and build automatic speaking loops for daily life.',
+          missions: [
+            { day: 1, title: '60-Second Self-Intro', time: '6 min', goal: 'Introduce yourself without pausing longer than 2 seconds.', chunks: ["Hi, I'm…", "Right now I'm focused on…", "Outside of work/study, I'm into…"], prompt: "Hi! Let's practice a relaxed 60-second self-intro. Go ahead and tell me who you are, what you're doing right now, and one thing you enjoy." },
+            { day: 2, title: 'Your Day in 3 Beats', time: '5 min', goal: 'Say what happened morning, afternoon, and night using connectors.', chunks: ["Earlier today…", "After that…", "By the end of the day…"], prompt: "Walk me through your day in 3 quick sentences — morning, afternoon, and evening. Keep it simple and natural!" },
+            { day: 3, title: 'Order Without Hesitating', time: '6 min', goal: 'Order food/coffee and respond when something is out of stock.', chunks: ["Could I grab…", "Actually, I'll switch to…", "Keep it simple, just…"], prompt: "Let's jump straight into a café! Welcome in — what can I get started for you today?" },
+            { day: 4, title: 'Mirror Shadowing (Energy)', time: '8 min', goal: 'Repeat my sentences out loud right after hearing them with rhythm.', chunks: ["Wait, seriously?", "That makes total sense.", "To be completely honest…"], prompt: "Today is rhythm shadowing! Read and say this aloud: 'To be completely honest, I'm just trying to stay consistent every day.' Now tell me one habit you're building." },
+            { day: 5, title: 'Agree & Disagree Politely', time: '7 min', goal: 'Express a simple opinion without translating from Arabic.', chunks: ["I kind of agree, because…", "I see it differently…", "In my experience…"], prompt: "Quick opinion: Is waking up early actually better for productivity, or are night owls just as effective? Give me your honest take!" },
+            { day: 6, title: 'Weekend Plans Mini-Chat', time: '6 min', goal: 'Talk about future plans casually using "going to" & "thinking of".', chunks: ["I'm planning to…", "I might just…", "Hopefully I'll get to…"], prompt: "Weekend check! What's one thing you're looking forward to doing, and one thing you just want to rest from?" }
+          ]
+        },
+        {
+          phase: 2, title: 'Phase 2 · Storytelling & Flow', weeks: 'Weeks 4–6',
+          desc: 'Stop giving 1-sentence answers. Extend every reply naturally.',
+          missions: [
+            { day: 22, title: 'Answer + Add a Reason + Ask Back', time: '8 min', goal: 'Use the A-R-Q speaking formula on every turn.', chunks: ["Definitely, because…", "For example…", "What about you?"], prompt: "Let's train the Answer-Reason-Question rule! Question 1: What's a skill you really want to master this year?" },
+            { day: 23, title: 'Describe a Movie You Loved', time: '8 min', goal: 'Summarize a plot in 4 simple sentences without naming spoilers.', chunks: ["It's basically about…", "What hooked me was…", "You should check it out because…"], prompt: "Pitch me a movie or series you really enjoyed! Give me the quick hook in 3 to 4 sentences." },
+            { day: 24, title: 'Explain Your Field Simply', time: '10 min', goal: 'Explain something technical like you are talking to a friend at a café.', chunks: ["In simple terms…", "Think of it like…", "The big problem it solves is…"], prompt: "Pretend I'm a friend with zero background in your field. Explain one thing you're studying or working on in 30 seconds!" },
+            { day: 25, title: 'Handle a Sudden Problem', time: '8 min', goal: 'Stay calm when explaining a delay, mix-up, or broken item.', chunks: ["Sorry about this, but…", "Could we possibly…", "Just to make sure…"], prompt: "Oh no — your package arrived wrong right before you need it. Call customer support (that's me!) and explain the problem calmly." },
+            { day: 26, title: 'Buy Yourself Thinking Time', time: '7 min', goal: 'Replace "um/uh" silence with native filler chunks.', chunks: ["That's a good question…", "Let me think for a second…", "The way I'd put it is…"], prompt: "I'm going to ask you a tricky question — use a natural thinking-time phrase first: Where do you see yourself in 3 years?" },
+            { day: 27, title: 'Tell a Short Funny Story', time: '9 min', goal: 'Deliver a beginning, tiny twist, and reaction.', chunks: ["So the funny thing is…", "Out of nowhere…", "I couldn't believe it."], prompt: "Tell me about a small funny or surprising moment from recently — doesn't have to be big!" }
+          ]
+        },
+        {
+          phase: 3, title: 'Phase 3 · Real-World Confidence', weeks: 'Weeks 7–9',
+          desc: 'Sound natural in interviews, networking, and spontaneous chats.',
+          missions: [
+            { day: 43, title: 'The 90-Second Value Pitch', time: '10 min', goal: 'Present your strengths & goals with zero robotic memorization.', chunks: ["My main strength is…", "I recently worked on…", "What I'm looking for next is…"], prompt: "Mock interview! Why should a team be excited to work with you? Hit me with your 60–90 second pitch." },
+            { day: 44, title: 'React Like a Native Listener', time: '8 min', goal: 'Use expressive reactions instead of just saying "yes/good".', chunks: ["No way!", "I totally get where you're coming from.", "Fair enough!"], prompt: "I'm going to share a crazy travel story: I missed my flight by 3 minutes and ended up making a best friend at the gate. React and ask me a follow-up!" },
+            { day: 45, title: 'Compare Two Options Out Loud', time: '9 min', goal: 'Weigh pros and cons smoothly on the spot.', chunks: ["On the one hand…", "The trade-off is…", "If I had to pick…"], prompt: "You got two offers: one pays more with long hours, the other is flexible and teaches you a lot. Talk me through your choice!" },
+            { day: 46, title: 'Make a Polite Request at Work', time: '7 min', goal: 'Ask for feedback, time, or a favor without sounding stiff.', chunks: ["When you get a chance…", "Would you mind…", "No rush at all."], prompt: "You need an extra day to polish a report. Ask your manager (me) naturally without over-apologizing." }
+          ]
+        },
+        {
+          phase: 4, title: 'Phase 4 · Speed & Debates', weeks: 'Weeks 10–12',
+          desc: 'Think fast, defend opinions, and hold 10-minute unscripted chats.',
+          missions: [
+            { day: 64, title: 'Rapid-Fire 2-Minute Topic', time: '10 min', goal: 'Speak continuously for 2 minutes on a surprise topic.', chunks: ["The first thing that comes to mind…", "What really matters here is…", "To wrap it up…"], prompt: "Surprise topic! Talk about whether AI will make learning languages obsolete or more valuable. Keep talking!" },
+            { day: 65, title: 'Steel-Man the Opposite View', time: '10 min', goal: 'Present the strongest version of an opinion you disagree with.', chunks: ["I get why people argue that…", "If you look at it from their side…", "Still, I'd say…"], prompt: "Pick any controversial everyday topic (like working 4 days a week) and argue BOTH sides out loud." },
+            { day: 66, title: 'Teach Me Something in 3 Steps', time: '10 min', goal: 'Lead the conversation instead of just replying.', chunks: ["First off…", "Once you've got that…", "The trick most people miss is…"], prompt: "You're the coach today! Teach me how to stay consistent with a tough habit in 3 practical steps." },
+            { day: 67, title: '10-Minute Free Flow Check-in', time: '10 min', goal: 'Zero script — bounce between 3 topics comfortably.', chunks: ["Speaking of which…", "That reminds me of…", "Before I forget…"], prompt: "Free-flow day! Tell me what's on your mind right now — projects, life, or something you learned this week." }
+          ]
+        }
+      ],
+      de: [
+        {
+          phase: 1, title: 'Phase 1 · Break the Silence (A1)', weeks: 'Weeks 1–3',
+          desc: 'Use simple German templates out loud — explained in English so you keep moving fast.',
+          missions: [
+            { day: 1, title: '30-Second Intro (German)', time: '5 min', goal: 'Say your name, city, and what you study without freezing.', chunks: ["Ich heiße…", "Ich wohne in…", "Ich studiere / arbeite als…"], prompt: "Hallo! Lass uns ganz einfach anfangen: Wie heißt du, wo wohnst du und was machst du? (Take it slow!)" },
+            { day: 2, title: 'Order Coffee Easily', time: '5 min', goal: 'Ask politely with "Ich hätte gern…" and say takeaway.', chunks: ["Ich hätte gern…", "Zum Mitnehmen, bitte.", "Mit Karte, bitte."], prompt: "Willkommen im Café! Was darf ich dir heute bringen?" },
+            { day: 3, title: 'My Day in 3 Simple Lines', time: '6 min', goal: 'Link 3 actions with "und / dann / danach".', chunks: ["Morgens trinke ich…", "Dann gehe ich…", "Abends lerne ich…"], prompt: "Erzähl mir deinen Tag in 3 einfachen Sätzen: Morgens, nachmittags und abends!" },
+            { day: 4, title: 'Likes & Favorites', time: '5 min', goal: 'Say what you love doing using "gern" naturally.', chunks: ["Ich trinke gern…", "In meiner Freizeit spiele ich gern…", "Am liebsten mag ich…"], prompt: "Was machst du richtig gern am Wochenende? Sag mir zwei Sachen mit 'gern'!" },
+            { day: 5, title: 'Ask Simple Questions Back', time: '6 min', goal: 'Keep a conversation alive by bouncing the question back.', chunks: ["Und du?", "Wie war dein Tag?", "Woher kommst du?"], prompt: "Hey, mir geht's super! Ich komme aus Berlin. Jetzt frag mich etwas auf Deutsch!" },
+            { day: 6, title: 'Shadowing Rhythm (Slow)', time: '8 min', goal: 'Echo short everyday German chunks out loud 3 times.', chunks: ["Kein Problem!", "Das klingt gut.", "Einen Moment, bitte."], prompt: "Sprich laut nach: 'Kein Problem, ich lerne jeden Tag ein bisschen Deutsch.' Jetzt sag mir: Was hast du heute schon gemacht?" }
+          ]
+        },
+        {
+          phase: 2, title: 'Phase 2 · Connectors & Reasons (A2)', weeks: 'Weeks 4–6',
+          desc: 'Turn short A1 sentences into flowing A2 answers with weil, aber, und trotzdem.',
+          missions: [
+            { day: 22, title: 'Give a Reason with "weil"', time: '7 min', goal: 'Explain why you learn German or like a hobby.', chunks: ["Ich lerne Deutsch, weil…", "Das gefällt mir, weil…"], prompt: "Warum lernst du Deutsch? Versuch es in einem Satz mit 'weil'!" },
+            { day: 23, title: 'Add Contrast with "aber"', time: '7 min', goal: 'Balance two ideas naturally.', chunks: ["Es ist schwer, aber…", "Heute bin ich müde, aber…"], prompt: "Was findest du an Deutsch einfach — und was ist noch ein bisschen schwer? Nutze 'aber'!" },
+            { day: 24, title: 'Talk About Yesterday', time: '8 min', goal: 'Share 2 things you did yesterday using Perfekt chunks.', chunks: ["Gestern habe ich…", "Danach bin ich…"], prompt: "Was hast du gestern gemacht? Sag mir einfach zwei Sachen!" },
+            { day: 25, title: 'Make Weekend Plans', time: '7 min', goal: 'Talk about future plans cleanly without overthinking tense.', chunks: ["Am Wochenende möchte ich…", "Vielleicht treffe ich…"], prompt: "Hast du schon Pläne für das Wochenende? Erzähl mal!" }
+          ]
+        },
+        {
+          phase: 3, title: 'Phase 3 · Real-World Situations (A2 → B1)', weeks: 'Weeks 7–9',
+          desc: 'Navigate trains, apartments, work chats, and opinions without switching to English.',
+          missions: [
+            { day: 43, title: 'Fix a Train Delay', time: '8 min', goal: 'Ask for platform info and alternatives calmly.', chunks: ["Entschuldigung, fährt der Zug nach…?", "Muss ich umsteigen?"], prompt: "Du bist am Bahnhof in München und dein Zug fällt aus. Frag mich um Hilfe!" },
+            { day: 44, title: 'Say Your Opinion Clearly', time: '9 min', goal: 'Use "Ich finde, dass…" and "Meiner Meinung nach…".', chunks: ["Ich finde, dass…", "Meiner Meinung nach…"], prompt: "Was denkst du: Ist Homeoffice besser als im Büro zu arbeiten?" },
+            { day: 45, title: 'Mini Job Intro (Sie-Form)', time: '10 min', goal: 'Switch smoothly into polite formal German.', chunks: ["Guten Tag, ich bin…", "Ich habe Erfahrung mit…"], prompt: "Guten Tag! Freut mich. Könnten Sie sich bitte kurz vorstellen?" }
+          ]
+        },
+        {
+          phase: 4, title: 'Phase 4 · Fluency & Speed (B1 → B2)', weeks: 'Weeks 10–12',
+          desc: 'Sustain 8-minute unscripted German discussions using natural connectors.',
+          missions: [
+            { day: 64, title: 'Explain a Project Simply', time: '10 min', goal: 'Break down one topic from your studies or work in German.', chunks: ["Kurz gesagt…", "Das Ziel ist…", "Ein Vorteil ist…"], prompt: "Erklär mir ein Projekt, an dem du gerade arbeitest — ganz einfach in 30 Sekunden!" },
+            { day: 65, title: 'Spontaneous Debate', time: '10 min', goal: 'Defend your point using "einerseits / andererseits".', chunks: ["Einerseits…, andererseits…", "Trotzdem glaube ich…"], prompt: "Braucht man in zehn Jahren noch Fremdsprachen trotz KI? Was meinst du?" }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // DEFAULT SPACED REPETITION CARDS
+    // =========================================================================
+    const DEFAULT_CARDS = [
+      { id: 'c1', lang: 'en', phrase: "To be honest, I'm still getting the hang of it.", meaning: "Natural way to say you're still learning something.", example: "German word order? To be honest, I'm still getting the hang of it.", interval: 1, due: Date.now() - 1000, reps: 0 },
+      { id: 'c2', lang: 'en', phrase: "The way I look at it…", meaning: "Smooth conversation starter for giving your opinion.", example: "The way I look at it, speaking daily beats studying grammar for hours.", interval: 1, due: Date.now() - 1000, reps: 0 },
+      { id: 'c3', lang: 'en', phrase: "Could I grab a quick coffee to go?", meaning: "Polite, native café request (sounds way smoother than 'I want').", example: "Morning! Could I grab a quick coffee to go?", interval: 1, due: Date.now() - 1000, reps: 0 },
+      { id: 'c4', lang: 'de', phrase: "Ich hätte gern…", meaning: "I would like… (Polite default for ordering & requests)", example: "Ich hätte gern einen Kaffee mit Hafermilch, bitte.", interval: 1, due: Date.now() - 1000, reps: 0 },
+      { id: 'c5', lang: 'de', phrase: "Ich lerne Deutsch, weil…", meaning: "I'm learning German because… (Remember: verb moves to the end)", example: "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.", interval: 1, due: Date.now() - 1000, reps: 0 },
+      { id: 'c6', lang: 'de', phrase: "Das klingt richtig gut!", meaning: "That sounds really good! (Great natural reaction)", example: "Treffen wir uns morgen im Café? — Ja, das klingt richtig gut!", interval: 1, due: Date.now() - 1000, reps: 0 }
+    ];
+
+    // =========================================================================
+    // SMART BUILT-IN TUTOR RULES (Pattern-based upgrades & natural responses)
+    // =========================================================================
+    const UPGRADE_RULES = {
+      en: [
+        { pattern: /\bi want (a |to )?coffee/i, better: "Could I grab a coffee, please?", why: "Sounds warmer and more natural than 'I want'." },
+        { pattern: /\bi am agree\b/i, better: "I agree / I totally agree.", why: "'Agree' is a verb, so skip 'am'." },
+        { pattern: /\bi very like\b/i, better: "I really like…", why: "Use 'really' before verbs instead of 'very'." },
+        { pattern: /\bexplain me\b/i, better: "Explain it to me / Walk me through it.", why: "'Explain' always takes 'to' before a person." },
+        { pattern: /\bi have \d+ years\b/i, better: "I'm [age] years old.", why: "In English we use 'be' (I'm), not 'have', for age." },
+        { pattern: /\bmake a photo\b/i, better: "Take a photo.", why: "Native collocation: take a photo / take a break." },
+        { pattern: /\bi am boring\b/i, better: "I'm bored.", why: "'Bored' describes your feeling; 'boring' describes the thing." },
+        { pattern: /\bvery tired\b/i, better: "I'm exhausted / pretty worn out.", why: "Upgrades basic A2 phrasing into crisp natural English." },
+        { pattern: /\bgood\b$/i, better: "Pretty solid, honestly — because…", why: "Try adding a 3-word reason to keep your flow going!" },
+        { pattern: /\bi think yes\b/i, better: "I'd say so! / Definitely, yeah.", why: "More expressive and natural in live conversation." }
+      ],
+      de: [
+        { pattern: /\bich will (einen |eine |ein )?/i, better: "Ich hätte gern… / Ich möchte…", why: "'Ich will' can sound blunt; use 'Ich hätte gern' in cafés & requests." },
+        { pattern: /\bich bin \d+ jahre\b/i, better: "Ich bin [Alter] Jahre alt.", why: "Adding 'alt' finishes the natural phrase." },
+        { pattern: /\bich lerne deutsch weil ich (mag|will|möchte|arbeite|studiere)\b/i, better: "Ich lerne Deutsch, weil ich … möchte/arbeite.", why: "In a 'weil' clause, kick the conjugated verb to the very end!" },
+        { pattern: /\bich habe gut\b/i, better: "Mir geht es gut! / Alles super!", why: "Use 'Mir geht es gut' instead of translating 'I have good'." },
+        { pattern: /\bdanke sehr viel\b/i, better: "Vielen Dank! / Danke schön!", why: "Standard natural German thanks." },
+        { pattern: /\bja ich mag\b/i, better: "Ja, das gefällt mir sehr! / Ja, ich mache das gern.", why: "Use 'gern' with verbs or 'Das gefällt mir'." }
+      ]
+    };
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const saved = safeLoad() || {};
+    const state = {
+      activeTab: saved.activeTab || 'speak',
+      lang: saved.lang || 'en',
+      mode: saved.mode || 'tutor',
+      register: saved.register || 'casual', // 'casual' (du) or 'formal' (Sie)
+      speed: saved.speed || 0.9,
+      handsFree: false,
+      theme: saved.theme || 'dark',
+      dailyGoal: saved.dailyGoal || 10,
+      deExplainLang: saved.deExplainLang || 'en',
+      apiKey: saved.apiKey || '',
+      streak: saved.streak || 1,
+      todayMinutes: saved.todayMinutes || 0,
+      completedMissions: saved.completedMissions || [],
+      cards: Array.isArray(saved.cards) && saved.cards.length ? saved.cards : DEFAULT_CARDS,
+      selectedPhase: 1,
+      scenarioCat: 'all',
+      activeScenarioId: null,
+      activeMission: null,
+      customTopic: '',
+      messages: [],
+      sessionUpgrades: [],
+      sessionSeconds: 0,
+      turnIndex: 0,
+      isListening: false,
+      isSpeaking: false,
+      isFlipped: false,
+      currentCardId: null,
+      injectPhrase: null,
+      userTurns: 0
+    };
+
+    function persist() {
+      safeSave({
+        activeTab: state.activeTab,
+        lang: state.lang,
+        mode: state.mode,
+        register: state.register,
+        speed: state.speed,
+        theme: state.theme,
+        dailyGoal: state.dailyGoal,
+        deExplainLang: state.deExplainLang,
+        apiKey: state.apiKey,
+        streak: state.streak,
+        todayMinutes: state.todayMinutes,
+        completedMissions: state.completedMissions,
+        cards: state.cards
+      });
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    let toastTimer = null;
+    function showToast(msg, tone = 'emerald') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 px-4 py-2 rounded-full text-white text-xs font-bold shadow-xl flex items-center gap-1.5 opacity-100 translate-y-0 ${
+        tone === 'amber' ? 'bg-amber-500 shadow-amber-500/30' :
+        tone === 'rose' ? 'bg-rose-500 shadow-rose-500/30' :
+        'bg-emerald-500 shadow-emerald-500/30'
+      }`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function makeInteractiveWords(text) {
+      return esc(text).split(/(\s+)/).map(tok => {
+        if (!tok.trim()) return tok;
+        const clean = tok.replace(/[.,!?;:"'()„“]/g, '');
+        if (clean.length < 2) return tok;
+        return `<span class="word-chip" data-word="${esc(clean)}" title="Tap to hear & save">${tok}</span>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SPEECH SYNTHESIS & RECOGNITION
+    // =========================================================================
+    let recognition = null;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function speakText(text, onDone) {
+      if (!('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.lang === 'de' ? 'de-DE' : 'en-US';
+      utter.rate = state.speed;
+      utter.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const targetPrefix = state.lang === 'de' ? 'de' : 'en';
+      const preferred = voices.find(v => v.lang.toLowerCase().startsWith(targetPrefix) && /natural|google|samantha|anna|premium/i.test(v.name))
+        || voices.find(v => v.lang.toLowerCase().startsWith(targetPrefix));
+      if (preferred) utter.voice = preferred;
+
+      setOrbState('speaking');
+      utter.onend = () => {
+        setOrbState('idle');
+        if (onDone) onDone();
+        if (state.handsFree && state.activeTab === 'speak') {
+          setTimeout(() => startListening(), 420);
+        }
+      };
+      utter.onerror = () => {
+        setOrbState('idle');
+        if (onDone) onDone();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setOrbState(mode) {
+      const orb = document.getElementById('orbMicBtn');
+      const badge = document.getElementById('voiceStateBadge');
+      orb.classList.remove('listening', 'speaking', 'thinking');
+      state.isListening = mode === 'listening';
+      state.isSpeaking = mode === 'speaking';
+
+      if (mode === 'listening') {
+        orb.classList.add('listening');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Listening…`;
+      } else if (mode === 'speaking') {
+        orb.classList.add('speaking');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> Tutor speaking`;
+      } else if (mode === 'thinking') {
+        orb.classList.add('thinking');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span> Thinking…`;
+      } else {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Ready to speak`;
+      }
+    }
+
+    function startListening() {
+      if (!SpeechRec) {
+        showToast('Voice mic unavailable here — type below or open in Chrome!', 'amber');
+        document.getElementById('chatInput').focus();
+        return;
+      }
+      try {
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        if (recognition) { try { recognition.abort(); } catch (e) {} }
+        recognition = new SpeechRec();
+        recognition.lang = state.lang === 'de' ? 'de-DE' : 'en-US';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        let finalTranscript = '';
+        recognition.onstart = () => {
+          setOrbState('listening');
+          document.getElementById('liveInterimText').textContent = 'Speak naturally…';
+        };
+        recognition.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          document.getElementById('liveInterimText').textContent = (finalTranscript + interim).trim();
+        };
+        recognition.onerror = (e) => {
+          setOrbState('idle');
+          document.getElementById('liveInterimText').textContent = '';
+          if (e.error === 'not-allowed') {
+            showToast('Mic blocked in preview — use keyboard mic below or open in Chrome!', 'amber');
+            const inp = document.getElementById('chatInput');
+            if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+          }
+        };
+        recognition.onend = () => {
+          const text = finalTranscript.trim();
+          document.getElementById('liveInterimText').textContent = '';
+          setOrbState('idle');
+          if (text) handleUserUtterance(text);
+        };
+        recognition.start();
+      } catch (err) {
+        setOrbState('idle');
+        showToast('Tap text input to chat if mic is restricted.', 'amber');
+      }
+    }
+
+    function stopListening() {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      setOrbState('idle');
+    }
+
+    // =========================================================================
+    // SESSION TIMER
+    // =========================================================================
+    let timerInterval = null;
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.activeTab === 'speak' && state.userTurns > 0) {
+          state.sessionSeconds++;
+          const m = String(Math.floor(state.sessionSeconds / 60)).padStart(2, '0');
+          const s = String(state.sessionSeconds % 60).padStart(2, '0');
+          document.getElementById('sessionTimer').textContent = `${m}:${s}`;
+          if (state.sessionSeconds % 60 === 0) {
+            state.todayMinutes += 1;
+            updateGoalUI();
+            persist();
+          }
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // AI / BUILT-IN CONVERSATION ENGINE
+    // =========================================================================
+    function getActiveScenario() {
+      const list = SCENARIOS[state.lang] || [];
+      return list.find(s => s.id === state.activeScenarioId) || null;
+    }
+
+    function initConversation() {
+      state.messages = [];
+      state.sessionUpgrades = [];
+      state.turnIndex = 0;
+      state.userTurns = 0;
+      state.sessionSeconds = 0;
+      document.getElementById('sessionTimer').textContent = '00:00';
+
+      let opening = '';
+      if (state.activeMission) {
+        opening = state.activeMission.prompt;
+      } else if (state.mode === 'roleplay') {
+        const sc = getActiveScenario() || SCENARIOS[state.lang][0];
+        state.activeScenarioId = sc.id;
+        opening = (state.lang === 'de' && state.register === 'formal' && sc.openingSie) ? sc.openingSie : sc.opening;
+      } else if (state.mode === 'custom' && state.customTopic) {
+        opening = state.lang === 'de'
+          ? `Super Thema: "${state.customTopic}"! Erzähl mir zuerst kurz, was dir dazu spontan einfällt.`
+          : `Awesome topic: "${state.customTopic}"! Kick things off — what's your first thought on this?`;
+      } else {
+        opening = state.lang === 'de'
+          ? (state.register === 'formal'
+              ? "Guten Tag! Schön, dass Sie heute sprechen möchten. Wie war Ihr Tag bisher?"
+              : "Hey! Schön, dass du da bist. Wie war dein Tag bisher — und worüber willst du heute quatschen?")
+          : "Hey! Glad you're here. No grammar drills today — just real talk. How's your day going so far?";
+      }
+
+      state.messages.push({ role: 'ai', text: opening, tip: null });
+      updateContextBanner();
+      renderTranscript();
+    }
+
+    function evaluateUpgrade(text) {
+      const rules = UPGRADE_RULES[state.lang] || [];
+      for (const r of rules) {
+        if (r.pattern.test(text)) {
+          return { original: text, better: r.better, why: r.why };
+        }
+      }
+      // If sentence is super short in Tutor mode, give a gentle extension nudge
+      const words = text.trim().split(/\s+/).length;
+      if (words <= 3 && state.mode === 'tutor') {
+        return state.lang === 'de'
+          ? { original: text, better: `${text} — weil / und heute…`, why: "Try stretching short replies by adding one tiny reason or detail!" }
+          : { original: text, better: `${text} — honestly, because…`, why: "Great start! Stretch it by adding a quick reason to build fluency." };
+      }
+      return null;
+    }
+
+    function builtInReply(userText) {
+      const scenario = getActiveScenario();
+      if (state.mode === 'roleplay' && scenario) {
+        const idx = state.turnIndex % scenario.followups.length;
+        state.turnIndex++;
+        return scenario.followups[idx];
+      }
+
+      if (state.lang === 'de') {
+        const formal = state.register === 'formal';
+        const pool = formal ? [
+          "Sehr gut formuliert! Und was war der wichtigste Grund dafür?",
+          "Interessant! Können Sie dazu noch ein kleines Beispiel nennen?",
+          "Das klingt schlüssig. Wie geht es für Sie damit weiter?",
+          "Prima! Haben Sie das Gefühl, das klappt im Alltag schon besser?"
+        ] : [
+          "Stark! Und was hat dir daran am meisten Spaß gemacht?",
+          "Richtig cool — erzähl mal kurz weiter: Was passiert als Nächstes?",
+          "Verstehe ich total! Wie würdest du das in einem Satz zusammenfassen?",
+          "Super Flow! Was war heute dein kleines Highlight?"
+        ];
+        const reply = pool[state.turnIndex % pool.length];
+        state.turnIndex++;
+        return reply;
+      }
+
+      const poolEn = [
+        "Love that! Tell me a bit more — what made you think of that?",
+        "That came out really clear. What's the biggest takeaway from that for you?",
+        "Totally get what you mean. If you had to do it again, would you change anything?",
+        "Nice flow! Wait — how does that connect to your goals for this week?",
+        "Fair point! Give me one quick real-life example so I can picture it."
+      ];
+      const reply = poolEn[state.turnIndex % poolEn.length];
+      state.turnIndex++;
+      return reply;
+    }
+
+    async function callGeminiIfConfigured(userText) {
+      if (!state.apiKey) return null;
+      const langName = state.lang === 'de' ? 'German' : 'English';
+      const explainLang = state.lang === 'de' && state.deExplainLang === 'ar' ? 'Arabic' : 'English';
+      const regNote = state.lang === 'de' ? (state.register === 'formal' ? 'Use polite Sie-form.' : 'Use casual du-form.') : (state.register === 'formal' ? 'Use professional tone.' : 'Use friendly casual tone.');
+      const ctx = state.activeMission ? `Active mission: ${state.activeMission.title}.` : (state.mode === 'roleplay' && getActiveScenario() ? `Roleplay: ${getActiveScenario().title}.` : (state.customTopic ? `Topic: ${state.customTopic}.` : 'Everyday speaking practice.'));
+
+      const systemPrompt = `You are Voxa, a warm AI speaking tutor (like Pingo AI). Practice ONLY ${langName} conversation — never dry grammar drills. ${regNote} ${ctx}
+Respond in JSON ONLY with keys:
+- "reply": natural 1-2 sentence spoken response in ${langName} ending with an engaging follow-up question.
+- "upgrade": null OR object {"better": "more natural phrasing in ${langName}", "why": "short 1-sentence tip in ${explainLang}"}.`;
+
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+          })
+        });
+        if (!res.ok) throw new Error('API Error');
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!raw) throw new Error('Empty response');
+        return JSON.parse(raw);
+      } catch (err) {
+        showToast('Gemini API fallback → using Built-in Tutor', 'amber');
+        return null;
+      }
+    }
+
+    async function handleUserUtterance(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      state.userTurns++;
+      state.messages.push({ role: 'user', text: clean });
+      renderTranscript();
+      setOrbState('thinking');
+
+      let replyText = '';
+      let upgrade = null;
+
+      if (state.apiKey) {
+        const ai = await callGeminiIfConfigured(clean);
+        if (ai && ai.reply) {
+          replyText = ai.reply;
+          if (ai.upgrade && ai.upgrade.better) {
+            upgrade = { original: clean, better: ai.upgrade.better, why: ai.upgrade.why };
+          }
+        }
+      }
+      if (!replyText) {
+        await new Promise(r => setTimeout(r, 480));
+        replyText = builtInReply(clean);
+        upgrade = evaluateUpgrade(clean);
+      }
+
+      if (upgrade) {
+        state.sessionUpgrades.push(upgrade);
+      }
+
+      // Inject a saved SRS phrase challenge occasionally when requested
+      let injectedNote = null;
+      if (state.injectPhrase) {
+        injectedNote = `Challenge: try using "${state.injectPhrase}" in your next answer!`;
+        state.injectPhrase = null;
+      }
+
+      state.messages.push({ role: 'ai', text: replyText, tip: state.mode !== 'roleplay' ? upgrade : null, challenge: injectedNote });
+      renderTranscript();
+      speakText(replyText);
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'speak', label: 'Speak', icon: 'mic' },
+      { id: 'plan', label: 'Plan', icon: 'calendar-check' },
+      { id: 'scenarios', label: 'Scenarios', icon: 'drama' },
+      { id: 'review', label: 'Review', icon: 'layers' },
+      { id: 'settings', label: 'Settings', icon: 'sliders-horizontal' }
+    ];
+
+    const VIEW_HEADERS = {
+      speak: ['Speaking Studio', 'Real-time voice practice — zero dry grammar drills'],
+      plan: ['Speaking Plan', '12 weeks of bite-sized daily speaking missions'],
+      scenarios: ['Roleplay Scenarios', 'Practice real-life conversations on demand'],
+      review: ['Smart Review (SRS)', 'Spaced repetition vault so saved phrases actually stick'],
+      settings: ['Settings & Engine', 'Customize voice speed, phone install, and optional Gemini API key']
+    };
+
+    function renderNav() {
+      const side = document.getElementById('sidebarNav');
+      const mob = document.getElementById('mobileBottomNav');
+      const due = state.cards.filter(c => c.lang === state.lang && c.due <= Date.now()).length;
+
+      side.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button type="button" data-nav="${item.id}" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/15 text-emerald-300 border border-emerald-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+          }">
+            <span class="flex items-center gap-3">
+              <i data-lucide="${item.icon}" class="w-4.5 h-4.5"></i>
+              ${item.label}
+            </span>
+            ${item.id === 'review' && due > 0 ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-300 font-bold">${due}</span>` : ''}
+          </button>`;
+      }).join('');
+
+      mob.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button type="button" data-nav="${item.id}" class="nav-btn relative flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${
+            active ? 'text-emerald-400' : 'text-slate-400'
+          }">
+            <i data-lucide="${item.icon}" class="w-5 h-5 ${active ? 'scale-110' : ''} transition-transform"></i>
+            <span class="text-[10px] font-semibold mt-0.5">${item.label}</span>
+            ${item.id === 'review' && due > 0 ? `<span class="absolute top-0.5 right-1 w-2 h-2 rounded-full bg-amber-400"></span>` : ''}
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+      });
+      lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      NAV_ITEMS.forEach(item => {
+        const sec = document.getElementById(`view-${item.id}`);
+        if (sec) sec.classList.toggle('hidden', item.id !== tab);
+      });
+      const [t, s] = VIEW_HEADERS[tab] || VIEW_HEADERS.speak;
+      document.getElementById('headerTitle').textContent = t;
+      document.getElementById('headerSubtitle').textContent = s;
+      renderNav();
+      if (tab === 'plan') renderPlan();
+      if (tab === 'scenarios') renderScenarios();
+      if (tab === 'review') renderReview();
+      if (tab === 'settings') renderSettings();
+      persist();
+    }
+
+    function updateGoalUI() {
+      const pct = Math.min(100, Math.round((state.todayMinutes / state.dailyGoal) * 100));
+      document.getElementById('sidebarDailyBar').style.width = `${Math.max(pct, state.todayMinutes > 0 ? 8 : 0)}%`;
+      document.getElementById('sidebarMinutes').textContent = `${state.todayMinutes} / ${state.dailyGoal} min`;
+      document.getElementById('sidebarStreak').textContent = state.streak;
+      document.getElementById('mobileStreak').textContent = state.streak;
+    }
+
+    function updateTopControls() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          active ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+          active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+      });
+      document.getElementById('customTopicBar').classList.toggle('hidden', state.mode !== 'custom');
+      document.getElementById('registerLabel').textContent = state.lang === 'de'
+        ? (state.register === 'formal' ? 'Sie (Formal)' : 'du (Casual)')
+        : (state.register === 'formal' ? 'Professional' : 'Casual');
+      document.getElementById('speedLabel').textContent = `${state.speed}x`;
+
+      const statusText = document.getElementById('engineStatusText');
+      const statusBtn = document.getElementById('engineStatusBtn');
+      if (state.apiKey) {
+        statusText.textContent = 'Gemini Live AI';
+        statusBtn.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition border-indigo-400/40 bg-indigo-500/15 text-indigo-200';
+      } else {
+        statusText.textContent = 'Built-in Tutor';
+        statusBtn.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+      }
+      updateGoalUI();
+    }
+
+    function updateContextBanner() {
+      const badge = document.getElementById('contextBadge');
+      const level = document.getElementById('contextLevel');
+      const title = document.getElementById('contextTitle');
+      const hint = document.getElementById('contextHint');
+
+      if (state.activeMission) {
+        badge.textContent = `Plan Day ${state.activeMission.day}`;
+        level.textContent = state.activeMission.time;
+        title.textContent = state.activeMission.title;
+        hint.textContent = state.activeMission.goal;
+      } else if (state.mode === 'roleplay') {
+        const sc = getActiveScenario() || SCENARIOS[state.lang][0];
+        badge.textContent = 'Roleplay';
+        level.textContent = sc.level;
+        title.textContent = sc.title;
+        hint.textContent = sc.desc;
+      } else if (state.mode === 'custom') {
+        badge.textContent = 'Custom Topic';
+        level.textContent = state.lang.toUpperCase();
+        title.textContent = state.customTopic || 'Choose any topic above';
+        hint.textContent = 'Practice expressing opinions freely with instant natural upgrades.';
+      } else {
+        badge.textContent = 'Tutor Mode';
+        level.textContent = state.lang === 'de' ? 'A1 → B2' : 'A2 → C1';
+        title.textContent = state.lang === 'de' ? 'Everyday German Flow' : 'Everyday English Flow';
+        hint.textContent = state.lang === 'de'
+          ? 'Speak naturally in German. Tips appear in English unless switched in Settings.'
+          : 'Speak naturally. Get gentle phrasing upgrades without dry grammar drills.';
+      }
+    }
+
+    function renderTranscript() {
+      const list = document.getElementById('transcriptList');
+      document.getElementById('msgCountLabel').textContent = `${state.messages.length} message${state.messages.length === 1 ? '' : 's'}`;
+      list.innerHTML = state.messages.map((m, i) => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-br-md bg-gradient-to-br from-emerald-500/90 to-cyan-600/90 text-white px-4 py-2.5 text-sm leading-relaxed shadow-md">
+                ${esc(m.text)}
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex flex-col items-start gap-1.5">
+            <div class="flex items-start gap-2.5 max-w-[90%]">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 via-cyan-500 to-indigo-500 flex items-center justify-center shrink-0 mt-0.5 shadow">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+              </div>
+              <div class="rounded-2xl rounded-tl-md bg-white/5 border border-white/10 px-4 py-2.5 text-sm leading-relaxed">
+                ${makeInteractiveWords(m.text)}
+                <button type="button" data-speak-idx="${i}" class="ml-2 inline-flex align-middle text-cyan-400 hover:text-cyan-200 transition" title="Play audio">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            ${m.tip ? `
+              <div class="ml-9 max-w-[86%] rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-xs space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-amber-300 flex items-center gap-1">
+                    <i data-lucide="wand-2" class="w-3 h-3"></i> More natural:
+                  </span>
+                  <button type="button" data-save-upgrade="${esc(m.tip.better)}" data-save-why="${esc(m.tip.why)}" class="text-[10px] font-bold text-emerald-300 hover:underline">+ Save</button>
+                </div>
+                <div class="font-semibold text-white">“${esc(m.tip.better)}”</div>
+                <div class="text-[11px] text-slate-300/90">${esc(m.tip.why)}</div>
+              </div>` : ''}
+            ${m.challenge ? `
+              <div class="ml-9 max-w-[86%] rounded-xl bg-indigo-500/15 border border-indigo-400/30 px-3 py-1.5 text-[11px] font-semibold text-indigo-200">
+                ${esc(m.challenge)}
+              </div>` : ''}
+          </div>`;
+      }).join('');
+
+      list.scrollTop = list.scrollHeight;
+      lucide.createIcons();
+
+      // Interactive word taps
+      list.querySelectorAll('.word-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const w = chip.dataset.word;
+          speakText(w);
+          const exists = state.cards.some(c => c.phrase.toLowerCase() === w.toLowerCase() && c.lang === state.lang);
+          if (!exists) {
+            state.cards.unshift({
+              id: 'w-' + Date.now() + Math.random().toString(16).slice(2, 5),
+              lang: state.lang,
+              phrase: w,
+              meaning: `Saved from live ${state.lang.toUpperCase()} conversation`,
+              example: '',
+              interval: 1,
+              due: Date.now() - 500,
+              reps: 0
+            });
+            persist();
+            renderNav();
+            showToast(`Saved "${w}" to Review Deck`);
+          } else {
+            showToast(`Played "${w}"`);
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-speak-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const msg = state.messages[Number(btn.dataset.speakIdx)];
+          if (msg) speakText(msg.text);
+        });
+      });
+
+      list.querySelectorAll('[data-save-upgrade]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const phrase = btn.dataset.saveUpgrade;
+          const why = btn.dataset.saveWhy;
+          addCardToVault(phrase, why, '');
+          showToast('Saved natural phrase to SRS!');
+        });
+      });
+    }
+
+    function addCardToVault(phrase, meaning, example) {
+      if (state.cards.some(c => c.phrase.toLowerCase() === phrase.toLowerCase() && c.lang === state.lang)) return;
+      state.cards.unshift({
+        id: 'c-' + Date.now() + Math.random().toString(16).slice(2, 5),
+        lang: state.lang,
+        phrase,
+        meaning,
+        example,
+        interval: 1,
+        due: Date.now() - 1000,
+        reps: 0
+      });
+      persist();
+      renderNav();
+    }
+
+    function renderPlan() {
+      const phases = SPEAKING_PLAN[state.lang];
+      const tabs = document.getElementById('phaseTabs');
+      tabs.innerHTML = phases.map(p => {
+        const active = state.selectedPhase === p.phase;
+        return `<button type="button" data-phase="${p.phase}" class="phase-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow' : 'bg-white/5 border border-white/10 text-slate-400 hover:text-white'
+        }">${p.title.split('·')[0].trim()} · ${p.weeks}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.phase-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.selectedPhase = Number(b.dataset.phase);
+          renderPlan();
+        });
+      });
+
+      const current = phases.find(p => p.phase === state.selectedPhase) || phases[0];
+      document.getElementById('planTitle').textContent = state.lang === 'de'
+        ? '12-Week German Speaking Plan (A1 → B2)'
+        : '12-Week English Speaking Plan (A2 → C1)';
+      document.getElementById('phaseHeading').textContent = current.title;
+      document.getElementById('phaseDesc').textContent = current.desc;
+
+      const allMissions = phases.flatMap(p => p.missions.map(m => `${state.lang}-${m.day}`));
+      const doneCount = allMissions.filter(id => state.completedMissions.includes(id)).length;
+      document.getElementById('planCompletedCount').textContent = doneCount;
+      document.getElementById('planPercent').textContent = `${Math.round((doneCount / allMissions.length) * 100)}%`;
+
+      const grid = document.getElementById('planMissionsGrid');
+      grid.innerHTML = current.missions.map(m => {
+        const mKey = `${state.lang}-${m.day}`;
+        const done = state.completedMissions.includes(mKey);
+        return `
+          <div class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-3 ${done ? 'border-emerald-500/40 bg-emerald-500/5' : ''}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">Day ${m.day}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">${m.time}</span>
+                  <button type="button" data-toggle-mission="${mKey}" class="w-6 h-6 rounded-full border flex items-center justify-center transition ${
+                    done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-white/20 text-transparent hover:border-emerald-400'
+                  }" title="Mark complete">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <h4 class="text-sm font-bold">${esc(m.title)}</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">${esc(m.goal)}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${m.chunks.map(ch => `<span class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-200">${esc(ch)}</span>`).join('')}
+              </div>
+            </div>
+            <button type="button" data-launch-day="${m.day}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-bold hover:opacity-95 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i> Start Speaking Mission
+            </button>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-toggle-mission]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.toggleMission;
+          if (state.completedMissions.includes(key)) {
+            state.completedMissions = state.completedMissions.filter(k => k !== key);
+          } else {
+            state.completedMissions.push(key);
+            showToast('Mission completed! Keep the streak alive!');
+          }
+          persist();
+          renderPlan();
+        });
+      });
+
+      grid.querySelectorAll('[data-launch-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dayNum = Number(btn.dataset.launchDay);
+          const mission = current.missions.find(m => m.day === dayNum);
+          if (!mission) return;
+          state.activeMission = mission;
+          state.activeScenarioId = null;
+          state.mode = 'tutor';
+          switchTab('speak');
+          updateTopControls();
+          initConversation();
+          showToast(`Mission Day ${dayNum} loaded — tap the orb!`);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderScenarios() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === state.scenarioCat;
+        btn.className = `cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+          active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/5 border border-white/10 text-slate-400 hover:text-white'
+        }`;
+      });
+      const list = (SCENARIOS[state.lang] || []).filter(s => state.scenarioCat === 'all' || s.cat === state.scenarioCat);
+      const grid = document.getElementById('scenariosGrid');
+      grid.innerHTML = list.map(s => `
+        <div class="glass-card rounded-3xl p-4 flex flex-col justify-between gap-4 hover:border-emerald-500/30 transition group">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center shadow-lg">
+                <i data-lucide="${s.icon}" class="w-5 h-5 text-white"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">${s.level}</span>
+            </div>
+            <div>
+              <h3 class="text-base font-bold group-hover:text-emerald-300 transition">${esc(s.title)}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${esc(s.desc)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${s.chunks.slice(0, 2).map(ch => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/5 text-slate-300">“${esc(ch)}”</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${s.duration}
+            </span>
+            <button type="button" data-start-scenario="${s.id}" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-emerald-500 text-xs font-bold transition flex items-center gap-1.5">
+              Practice <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`).join('');
+
+      grid.querySelectorAll('[data-start-scenario]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeScenarioId = btn.dataset.startScenario;
+          state.activeMission = null;
+          state.mode = 'roleplay';
+          switchTab('speak');
+          updateTopControls();
+          initConversation();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderReview() {
+      const langCards = state.cards.filter(c => c.lang === state.lang);
+      const dueCards = langCards.filter(c => c.due <= Date.now());
+      document.getElementById('dueCountLabel').textContent = dueCards.length;
+      document.getElementById('vaultCount').textContent = langCards.length;
+
+      const stage = document.getElementById('srsStage');
+      if (dueCards.length === 0) {
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 mx-auto flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-extrabold">All caught up!</h3>
+            <p class="text-xs text-slate-400">You reviewed every due phrase for ${state.lang.toUpperCase()}. Save new chunks during your speaking session or add one manually.</p>
+          </div>`;
+      } else {
+        const card = dueCards[0];
+        state.currentCardId = card.id;
+        stage.innerHTML = `
+          <div class="perspective">
+            <div id="srsFlipCard" class="flip-inner ${state.isFlipped ? 'is-flipped' : ''} cursor-pointer min-h-[230px]">
+              <div class="flip-face glass-card rounded-3xl p-6 flex flex-col justify-between min-h-[230px]">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <span>${state.lang.toUpperCase()} Speaking Chunk</span>
+                  <span class="text-cyan-400">Tap to flip</span>
+                </div>
+                <div class="text-center my-4">
+                  <div class="text-xl md:text-2xl font-extrabold leading-snug">“${esc(card.phrase)}”</div>
+                  <button type="button" id="srsAudioBtn" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-xs font-semibold text-cyan-300 transition">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Say it aloud
+                  </button>
+                </div>
+                <div class="text-center text-[11px] text-slate-500">Say a quick sentence using this phrase before flipping</div>
+              </div>
+              <div class="flip-face flip-back glass-card rounded-3xl p-6 flex flex-col justify-between min-h-[230px] border-emerald-500/30">
+                <div class="flex items-center justify-between text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
+                  <span>Meaning & Usage</span>
+                  <span>Rep #${card.reps + 1}</span>
+                </div>
+                <div class="text-center my-3 space-y-2">
+                  <div class="text-sm font-semibold text-slate-200">${esc(card.meaning)}</div>
+                  ${card.example ? `<div class="text-xs text-slate-400 italic">“${esc(card.example)}”</div>` : ''}
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-rate="again" class="py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/30 transition">Again</button>
+                  <button type="button" data-rate="good" class="py-2 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition">Good (${Math.max(1, card.interval * 2)}d)</button>
+                  <button type="button" data-rate="easy" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition">Easy (${Math.max(3, card.interval * 4)}d)</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById('srsFlipCard').addEventListener('click', (e) => {
+          if (e.target.closest('#srsAudioBtn') || e.target.closest('[data-rate]')) return;
+          state.isFlipped = !state.isFlipped;
+          document.getElementById('srsFlipCard').classList.toggle('is-flipped', state.isFlipped);
+        });
+        document.getElementById('srsAudioBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakText(card.phrase);
+        });
+        stage.querySelectorAll('[data-rate]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const r = btn.dataset.rate;
+            const target = state.cards.find(c => c.id === card.id);
+            if (!target) return;
+            if (r === 'again') {
+              target.interval = 1;
+              target.due = Date.now() + 60 * 1000;
+            } else if (r === 'good') {
+              target.interval = Math.max(2, target.interval * 2);
+              target.reps++;
+              target.due = Date.now() + target.interval * 86400 * 1000;
+            } else {
+              target.interval = Math.max(4, target.interval * 4);
+              target.reps++;
+              target.due = Date.now() + target.interval * 86400 * 1000;
+            }
+            state.isFlipped = false;
+            persist();
+            renderNav();
+            renderReview();
+            showToast(r === 'again' ? 'We’ll show this again shortly' : `Scheduled in ${target.interval} days!`);
+          });
+        });
+      }
+
+      const vault = document.getElementById('vaultList');
+      vault.innerHTML = langCards.map(c => `
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold truncate">${esc(c.phrase)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${esc(c.meaning)}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-use-vault="${esc(c.phrase)}" class="p-1.5 rounded-lg hover:bg-emerald-500/20 text-emerald-400" title="Practice in next chat">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-del-vault="${c.id}" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-300" title="Delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`).join('');
+
+      vault.querySelectorAll('[data-use-vault]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.injectPhrase = btn.dataset.useVault;
+          switchTab('speak');
+          showToast(`Next challenge: use "${state.injectPhrase}"`);
+        });
+      });
+      vault.querySelectorAll('[data-del-vault]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cards = state.cards.filter(c => c.id !== btn.dataset.delVault);
+          persist();
+          renderNav();
+          renderReview();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderSettings() {
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      const badge = document.getElementById('keyActiveBadge');
+      badge.textContent = state.apiKey ? 'LIVE AI ON' : 'OFF';
+      badge.className = state.apiKey
+        ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300'
+        : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-slate-400';
+      document.getElementById('themeLabel').textContent = state.theme === 'light' ? 'Light' : 'Dark';
+      document.getElementById('dailyGoalSelect').value = String(state.dailyGoal);
+      document.getElementById('deExplainLang').value = state.deExplainLang;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('light', state.theme === 'light');
+      document.documentElement.classList.toggle('dark', state.theme !== 'light');
+    }
+
+    // =========================================================================
+    // FEEDBACK MODAL
+    // =========================================================================
+    function openFeedbackModal() {
+      document.getElementById('fbTurns').textContent = state.userTurns;
+      const fluency = state.userTurns === 0 ? 0 : Math.min(96, 68 + state.userTurns * 4);
+      const natural = state.userTurns === 0 ? 0 : Math.max(62, Math.min(95, 86 - state.sessionUpgrades.length * 4));
+      document.getElementById('fbFluency').textContent = state.userTurns ? `${fluency}%` : '—';
+      document.getElementById('fbNatural').textContent = state.userTurns ? `${natural}%` : '—';
+
+      const list = document.getElementById('fbUpgradesList');
+      if (state.sessionUpgrades.length === 0) {
+        list.innerHTML = `<div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-slate-300 text-center">
+          ${state.userTurns === 0
+            ? 'Say a few sentences first, then tap Feedback to see your phrasing upgrades!'
+            : 'Smooth flow! No major phrasing fixes detected so far — keep speaking to unlock more tips.'}
+        </div>`;
+      } else {
+        list.innerHTML = state.sessionUpgrades.map(u => `
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+            <div class="text-slate-400">You said: <span class="line-through text-rose-300/90">${esc(u.original)}</span></div>
+            <div class="text-emerald-300 font-bold">More natural: “${esc(u.better)}”</div>
+            <div class="text-[11px] text-slate-400">${esc(u.why)}</div>
+          </div>`).join('');
+      }
+      document.getElementById('feedbackModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      // Language switch
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.lang === btn.dataset.lang) return;
+          state.lang = btn.dataset.lang;
+          state.activeScenarioId = null;
+          state.activeMission = null;
+          state.isFlipped = false;
+          state.selectedPhase = 1;
+          updateTopControls();
+          initConversation();
+          renderNav();
+          if (state.activeTab === 'plan') renderPlan();
+          if (state.activeTab === 'scenarios') renderScenarios();
+          if (state.activeTab === 'review') renderReview();
+          persist();
+          showToast(state.lang === 'de' ? 'Switched to German (DE)' : 'Switched to English (EN)');
+        });
+      });
+
+      // Mode switch
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          state.activeMission = null;
+          if (state.mode === 'roleplay' && !state.activeScenarioId) {
+            state.activeScenarioId = SCENARIOS[state.lang][0].id;
+          }
+          updateTopControls();
+          initConversation();
+        });
+      });
+
+      // Register toggle
+      document.getElementById('registerToggleBtn').addEventListener('click', () => {
+        state.register = state.register === 'casual' ? 'formal' : 'casual';
+        updateTopControls();
+        initConversation();
+        persist();
+      });
+
+      // Speed cycle
+      const speeds = [0.75, 0.9, 1.0, 1.15];
+      document.getElementById('speedToggleBtn').addEventListener('click', () => {
+        const next = (speeds.indexOf(state.speed) + 1) % speeds.length;
+        state.speed = speeds[next];
+        updateTopControls();
+        persist();
+        showToast(`Voice speed set to ${state.speed}x`);
+      });
+
+      // Custom Topic
+      document.getElementById('startCustomTopicBtn').addEventListener('click', () => {
+        const val = document.getElementById('customTopicInput').value.trim();
+        if (!val) { showToast('Type a topic first!', 'amber'); return; }
+        state.customTopic = val;
+        initConversation();
+      });
+
+      // Hands-free toggle
+      document.getElementById('handsFreeToggle').addEventListener('click', () => {
+        state.handsFree = !state.handsFree;
+        const btn = document.getElementById('handsFreeToggle');
+        const thumb = document.getElementById('handsFreeThumb');
+        btn.setAttribute('aria-checked', String(state.handsFree));
+        btn.classList.toggle('bg-emerald-500', state.handsFree);
+        btn.classList.toggle('bg-white/15', !state.handsFree);
+        thumb.style.transform = state.handsFree ? 'translateX(20px)' : 'translateX(0)';
+        showToast(state.handsFree ? 'Hands-free mode ON' : 'Hands-free mode OFF');
+      });
+
+      // Orb mic button
+      document.getElementById('orbMicBtn').addEventListener('click', () => {
+        if (state.isListening) stopListening();
+        else startListening();
+      });
+
+      // Action buttons
+      document.getElementById('replayLastBtn').addEventListener('click', () => {
+        const lastAi = [...state.messages].reverse().find(m => m.role === 'ai');
+        if (lastAi) speakText(lastAi.text);
+      });
+      document.getElementById('injectSrsBtn').addEventListener('click', () => {
+        const pool = state.cards.filter(c => c.lang === state.lang);
+        if (!pool.length) { showToast('Save a phrase first!', 'amber'); return; }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        state.injectPhrase = pick.phrase;
+        showToast(`Try using: "${pick.phrase}"`);
+      });
+      document.getElementById('hintBtn').addEventListener('click', () => {
+        const tray = document.getElementById('hintTray');
+        const chips = document.getElementById('hintChips');
+        let suggestions = [];
+        if (state.activeMission) suggestions = state.activeMission.chunks;
+        else if (getActiveScenario()) suggestions = getActiveScenario().chunks;
+        else suggestions = state.lang === 'de'
+          ? ["Heute war mein Tag…", "Ich lerne Deutsch, weil…", "Das klingt gut!"]
+          : ["Honestly, my day has been…", "The way I look at it…", "How about you?"];
+        chips.innerHTML = suggestions.map(s => `<button type="button" data-hint-text="${esc(s)}" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/25 border border-white/10 text-xs font-medium transition">${esc(s)}</button>`).join('');
+        chips.querySelectorAll('[data-hint-text]').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('chatInput').value = b.dataset.hintText;
+            document.getElementById('chatInput').focus();
+          });
+        });
+        tray.classList.remove('hidden');
+      });
+      document.getElementById('closeHintBtn').addEventListener('click', () => {
+        document.getElementById('hintTray').classList.add('hidden');
+      });
+
+      // Chat form
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const val = input.value.trim();
+        if (!val) return;
+        input.value = '';
+        handleUserUtterance(val);
+      });
+
+      // Restart & Feedback
+      document.getElementById('newChatBtn').addEventListener('click', () => {
+        initConversation();
+        showToast('Started fresh session');
+      });
+      document.getElementById('endSummaryBtn').addEventListener('click', openFeedbackModal);
+      document.getElementById('closeFeedbackModal').addEventListener('click', () => document.getElementById('feedbackModal').classList.add('hidden'));
+      document.getElementById('continueSpeakingBtn').addEventListener('click', () => document.getElementById('feedbackModal').classList.add('hidden'));
+      document.getElementById('saveAllUpgradesBtn').addEventListener('click', () => {
+        state.sessionUpgrades.forEach(u => addCardToVault(u.better, u.why, u.original));
+        document.getElementById('feedbackModal').classList.add('hidden');
+        showToast('All phrasing upgrades saved to SRS!');
+      });
+
+      // Engine pill -> settings
+      document.getElementById('engineStatusBtn').addEventListener('click', () => switchTab('settings'));
+
+      // Scenario filters
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scenarioCat = btn.dataset.cat;
+          renderScenarios();
+        });
+      });
+
+      // Review modals
+      document.getElementById('addCustomCardBtn').addEventListener('click', () => document.getElementById('addCardModal').classList.remove('hidden'));
+      document.getElementById('closeAddCardModal').addEventListener('click', () => document.getElementById('addCardModal').classList.add('hidden'));
+      document.getElementById('addCardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = document.getElementById('newCardPhrase').value.trim();
+        const m = document.getElementById('newCardMeaning').value.trim();
+        const ex = document.getElementById('newCardExample').value.trim();
+        if (!p || !m) return;
+        addCardToVault(p, m, ex);
+        e.target.reset();
+        document.getElementById('addCardModal').classList.add('hidden');
+        renderReview();
+        showToast('Added phrase to Review Deck!');
+      });
+
+      // Settings
+      document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+        state.apiKey = document.getElementById('apiKeyInput').value.trim();
+        persist();
+        renderSettings();
+        updateTopControls();
+        showToast(state.apiKey ? 'Gemini Live AI enabled!' : 'Using Built-in Tutor');
+      });
+      document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+        state.apiKey = '';
+        document.getElementById('apiKeyInput').value = '';
+        persist();
+        renderSettings();
+        updateTopControls();
+        showToast('API key cleared');
+      });
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        persist();
+        renderSettings();
+      });
+      document.getElementById('dailyGoalSelect').addEventListener('change', (e) => {
+        state.dailyGoal = Number(e.target.value);
+        persist();
+        updateGoalUI();
+      });
+      document.getElementById('deExplainLang').addEventListener('change', (e) => {
+        state.deExplainLang = e.target.value;
+        persist();
+      });
+
+      // Phone install modals
+      const openInstall = () => document.getElementById('installModal').classList.remove('hidden');
+      const closeInstall = () => document.getElementById('installModal').classList.add('hidden');
+      document.getElementById('installHintBtnSidebar').addEventListener('click', openInstall);
+      document.getElementById('installHintBtnMobile').addEventListener('click', openInstall);
+      document.getElementById('closeInstallModal').addEventListener('click', closeInstall);
+      document.getElementById('okInstallModal').addEventListener('click', closeInstall);
+    }
+
+    // =========================================================================
+    // BOOT
+    // =========================================================================
+    applyTheme();
+    updateTopControls();
+    bindEvents();
+    renderNav();
+    initConversation();
+    switchTab(state.activeTab);
+    startTimer();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

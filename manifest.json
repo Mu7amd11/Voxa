@@ -1,0 +1,17 @@
+{
+  "name": "Voxa \u2014 AI Speaking Tutor",
+  "short_name": "Voxa",
+  "description": "Mobile-first AI voice speaking tutor and 12-week speaking fluency plan for English and German.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
